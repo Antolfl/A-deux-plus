@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#8f4568"><title>À deux — jeu de couple</title>
+<style>
+:root{--ink:#33252d;--muted:#796b73;--pink:#a64e76;--cream:#fff8f5;--line:#eadde2;--shadow:0 12px 35px #58304418}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8f5,#f7eaf0);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.hero{text-align:center;padding:12px 0 18px}.heart{font-size:38px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:var(--pink);font-weight:800}.hero h1{font-family:Georgia,serif;font-size:clamp(38px,9vw,56px);margin:4px 0;color:#71344f}.hero p{margin:0;color:var(--muted)}
+.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin:14px 0}
+h2{font-size:16px;margin:0 0 12px}.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cat{border:1px solid var(--line);border-radius:15px;padding:12px 10px;background:white;color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:58px}.cat.active{background:#f8e7ef;border:2px solid var(--pink);padding:11px 9px}.cat b{display:block;font-size:14px}.cat small{color:var(--muted)}
+.card{min-height:245px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 20px;background:linear-gradient(150deg,#fff,#fff3f7);border:1px solid #eedce4;border-radius:22px}
+.tag{background:#f2dce6;color:#783c59;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:800}.question{font-family:Georgia,serif;font-size:clamp(23px,5.8vw,32px);line-height:1.28;margin:22px 0 12px}.hint{color:var(--muted);font-size:13px}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:16px;padding:16px;background:var(--pink);color:white;font-weight:800;font-size:16px;box-shadow:0 8px 18px #a64e7633}.secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;padding:11px 14px;font-weight:650}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:10px 2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1}.note{font-size:13px;color:var(--muted);line-height:1.55}.rules summary{font-weight:750;cursor:pointer}.rules{line-height:1.6}.footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:600px){.categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{body{background:white}main{max-width:none;padding:0}.hero p,.controls,.footer,.stats,.rules{display:none!important}.panel{box-shadow:none;break-inside:avoid}.printdeck{display:block}.printcard{border:1px solid #aaa;border-radius:12px;padding:16px;margin:8px;break-inside:avoid;min-height:90px}.printcard small{color:#777}.printgrid{columns:2}.hero h1{font-size:32px}}
+
+.secret-tools{margin-top:14px;width:100%}.secret-actions{margin-top:8px}.secret-hidden{filter:blur(7px);user-select:none}
+.actions{grid-template-columns:1fr 1fr}.actions button{min-height:44px}
+@media print{.secret-tools{display:none!important}}
+</style></head><body><main>
+<header class="hero"><div class="heart">♥</div><div class="eyebrow">Un jeu pour se retrouver</div><h1>À deux</h1><p>138 questions pour rire, se découvrir et se rapprocher.</p></header>
+
+<section class="panel controls">
+<h2>Choisissez votre ambiance</h2><div class="categories" id="categories"></div>
+</section>
+<section class="panel">
+<div class="stats"><span id="counter">138 cartes disponibles</span><span id="progress">0 piochée</span></div>
+<div class="stats"><span>💗 Favoris : <b id="favCount">0</b></span><span>🥂 Soirées terminées : <b id="sessionCount">0</b></span></div>
+<div class="card" aria-live="polite">
+<div class="tag" id="tag">🎲 Toutes les catégories</div>
+<div class="question" id="question">Prêts à jouer ?</div>
+<div class="hint" id="hint">Piochez une carte pour commencer votre soirée.</div>
+<div id="secretTools" class="secret-tools" hidden>
+<div class="hint" id="secretPrompt">Cette question est destinée à...</div>
+<div class="secret-actions"><button class="secondary" id="reveal">👀 Révéler la question</button></div>
+</div>
+</div>
+<div class="controls" style="margin-top:14px">
+<button class="primary" id="draw">✦ Piocher une carte</button>
+<div class="actions">
+<button class="secondary" id="favorite" disabled>♡ Ajouter aux favoris</button>
+<button class="secondary" id="secret">🤫 Mode secret : désactivé</button>
+<button class="secondary" id="again">↻ Recommencer</button>
+<button class="secondary" id="finish">🥂 Terminer la soirée</button>
+<button class="secondary" id="print">▤ Imprimer les cartes</button>
+</div>
+</div>
+</section>
+<section class="panel controls"><h2>Vos favoris</h2><p class="note">Gardez les questions que vous aimeriez retrouver. Choisissez « Mes favoris » dans les catégories pour les repiocher.</p><button class="secondary" id="showFavorites">♡ Voir mes favoris</button></section>
+<section class="panel rules"><details><summary>📖 Les règles du jeu</summary><p>1. Chacun répond à la question, à son tour.<br>2. L'autre peut poser une petite question pour approfondir.<br>3. Chacun dispose d'un joker pour passer une question.<br>4. En mode secret, piochez pour l'autre, passez-lui le téléphone et laissez-le découvrir sa question.<br>5. Pas de jugement : il n'y a pas de bonne ou de mauvaise réponse. ❤️</p></details></section>
+<section class="panel note controls"><b>Petit conseil :</b> posez vos téléphones, prenez votre temps et laissez les discussions partir où elles veulent. Votre progression et vos favoris sont enregistrés sur cet appareil.</section>
+<div class="footer">À deux ♥ — votre jeu de couple privé. Aucune donnée n'est envoyée en ligne.</div>
+<section id="printArea" class="printdeck" hidden></section>
+</main>
+<script>
+const decks = [{"name": "Révélations sur soi", "emoji": "💭", "questions": ["Quelle est la chose que tu n'as jamais osé me dire par peur de ma réaction ?", "Quelle période de ta vie aimerais-tu revivre une journée ?", "De quoi es-tu le plus fier dans ta vie ?", "Quelle est ta plus grande peur pour l'avenir ?", "Quel défaut chez toi aimerais-tu réussir à changer ?", "Quelle qualité chez toi penses-tu que je ne remarque pas assez ?", "Est-ce que tu as parfois l'impression de ne pas être totalement compris(e) ?", "Quelle personne a le plus influencé la personne que tu es aujourd'hui ?", "Quel rêve avais-tu enfant que tu n'as jamais réalisé ?", "Quelle est la chose que tu aimerais que je comprenne mieux chez toi ?", "Dans quelles situations te sens-tu le plus vulnérable ?", "Quel compliment t'a le plus marqué dans ta vie ?", "Qu'est-ce qui te rend heureux(se) mais que tu fais trop rarement ?", "Quelle facette de ta personnalité caches-tu aux autres ?", "Si tu pouvais changer une seule décision de ton passé, laquelle serait-ce ?", "Qu'est-ce qui te manque le plus de ton enfance ?", "Quelle est la chose dont tu as besoin lorsque tu ne vas pas bien ?", "Est-ce que tu te sens suffisamment libre d'être toi-même avec moi ?", "Quelle est la chose que tu aimerais apprendre sur toi-même ?", "Comment imagines-tu la personne que tu seras dans 20 ans ?", "Quelle chose as-tu changée d'avis à propos de l'amour en grandissant ?", "Quel petit plaisir te ferait du bien en ce moment, mais que tu repousses toujours ?", "Quelle partie de ta personnalité aimerais-tu davantage assumer ?"]}, {"name": "Olé Olé", "emoji": "🔥", "questions": ["Qu'est-ce qui te séduit le plus chez moi physiquement ?", "Quel est le moment où tu me trouves le plus attirant(e) ?", "Quel genre de tenue aimerais-tu me voir porter plus souvent ?", "Quel endroit insolite te tenterait pour un moment intime ?", "Préfères-tu prendre les initiatives ou te laisser surprendre ?", "Quelle est la chose que je fais qui te donne immédiatement envie de te rapprocher de moi ?", "As-tu déjà eu envie de m'embrasser à un moment où ce n'était pas vraiment approprié ?", "Quel serait ton rendez-vous idéal pour finir la soirée sous la couette ?", "Préfères-tu les moments spontanés ou les moments préparés ?", "Y a-t-il quelque chose de nouveau que tu aimerais essayer avec moi ?", "Quel est ton souvenir intime préféré de notre couple ?", "Qu'est-ce qui te plaît le plus dans les préliminaires ?", "Préfères-tu les gestes tendres ou les gestes plus passionnés ?", "As-tu un fantasme que tu n'as jamais osé partager avec moi ?", "Quel type de baiser préfères-tu ?", "Quelle ambiance te met le plus dans le mood ?", "Est-ce que tu aimerais que je sois parfois plus entreprenant(e) ?", "Qu'est-ce qui peut casser ton envie ou ton excitation ?", "Si on avait une nuit entière rien que pour nous, sans aucune contrainte, qu'aimerais-tu faire ?", "Y a-t-il une expérience intime que tu aimerais absolument vivre au moins une fois dans ta vie ?", "Quel petit geste de séduction aimerais-tu que je recommence plus souvent ?", "Y a-t-il une ambiance, une musique ou une lumière qui te met particulièrement dans l'ambiance ?", "Quel serait ton scénario idéal pour une soirée où l'on prend vraiment notre temps ?"]}, {"name": "Nos projets", "emoji": "🌍", "questions": ["Si nous pouvions partir vivre n'importe où pendant un an, où irions-nous ?", "Quel voyage rêves-tu de faire avec moi ?", "Comment imagines-tu notre vie dans 10 ans ?", "Quelle expérience aimerais-tu absolument que nous vivions ensemble ?", "Si nous gagnions 1 million d'euros demain, quelle serait notre première décision ?", "Quel projet un peu fou aimerais-tu qu'on réalise ?", "Quel genre de maison aimerais-tu avoir dans 15 ans ?", "Quelle tradition aimerais-tu instaurer dans notre famille ?", "Quel pays aimerais-tu découvrir avec moi ?", "Qu'aimerais-tu faire davantage ensemble ?", "Quel objectif aimerais-tu que nous atteignions en tant que couple ?", "Si nous pouvions prendre six mois de vacances, comment les utiliserions-nous ?", "Quelle activité aimerais-tu qu'on apprenne ensemble ?", "Comment aimerais-tu que nos week-ends évoluent dans les prochaines années ?", "Quel serait notre projet idéal à réaliser avant nos 40 ans ?", "Quelle aventure aimerais-tu vivre avec les enfants ?", "Quel souvenir aimerais-tu que nos filles gardent de leur enfance avec nous ?", "Y a-t-il quelque chose que tu aimerais changer dans notre quotidien ?", "Quel rêve as-tu mis de côté et que tu aimerais ressortir ?", "Si nous devions créer une nouvelle vie à deux quelque part, à quoi ressemblerait-elle ?", "Quelle nouvelle habitude à deux pourrait rendre nos semaines plus agréables ?", "Si on se réservait un week-end surprise chaque année, qu'aimerais-tu y trouver ?", "Quel projet simple pourrait-on commencer dès le mois prochain ?"]}, {"name": "Complicité", "emoji": "❤️", "questions": ["Quel a été ton premier véritable coup de cœur pour moi ?", "Quel est ton souvenir préféré de notre rencontre ?", "À quel moment as-tu compris que notre relation était sérieuse ?", "Quelle petite habitude chez moi te fait sourire ?", "Quel est le moment où nous avons le plus ri ensemble ?", "Quelle est notre plus belle aventure ?", "Quelle chose faisons-nous ensemble que tu ne voudrais jamais perdre ?", "Qu'est-ce que tu préfères dans notre quotidien ?", "Quelle chanson te fait penser à nous ?", "Si tu devais décrire notre couple en trois mots, lesquels choisirais-tu ?", "Quelle est la chose que je fais sans m'en rendre compte et qui te touche ?", "Dans quelle situation trouves-tu que nous formons une bonne équipe ?", "Quel moment difficile avons-nous réussi à surmonter ensemble ?", "Quelle est la chose que tu aimerais que nous fassions plus souvent ?", "Si notre histoire était un film, quel serait son titre ?", "Quel surnom secret pourrais-tu me donner ?", "Quelle est notre plus grande différence et pourquoi est-ce une force ?", "Qu'est-ce qui te fait dire que nous sommes complémentaires ?", "Quel souvenir de nous te donne immédiatement le sourire ?", "Si tu devais revivre une seule journée de notre histoire, laquelle choisirais-tu ?", "Quelle petite chose pourrait devenir notre rituel rien qu'à nous ?", "Dans quel moment récent t'es-tu dit que tu avais de la chance de partager ta vie avec moi ?", "Quelle activité toute simple aimerais-tu qu'on fasse davantage, juste tous les deux ?"]}, {"name": "Délire & Humour", "emoji": "😂", "questions": ["Si j'étais un animal, lequel serais-je et pourquoi ?", "Si nous participions à une émission de télé-réalité, laquelle serait la plus drôle ?", "Quelle est ma manie la plus insupportable ?", "Si tu devais me donner un nouveau prénom, lequel choisirais-tu ?", "Qui de nous deux survivrait le plus longtemps sur une île déserte ?", "Si je devenais célèbre, pour quelle raison complètement ridicule ce serait ?", "Quelle est la chose la plus ridicule que tu m'aies vu faire ?", "Si nous échangions nos corps pendant 24 heures, quelle serait ta première action ?", "Qui de nous deux serait le plus susceptible de finir en prison pour une bêtise ?", "Si nous devions ouvrir un commerce ensemble, lequel ferait faillite en premier ?", "Quelle est ma phrase que tu pourrais imiter parfaitement ?", "Si tu devais me décrire comme un personnage de dessin animé, lequel choisirais-tu ?", "Qui de nous deux est le plus mauvais perdant ?", "Si nous étions un duo célèbre, lequel serions-nous ?", "Quelle serait notre pire dispute si nous participions à Koh-Lanta ?", "Quelle est la chose la plus honteuse que tu aies faite en cachette ?", "Si tu devais m'inventer une punition ridicule, laquelle serait-ce ?", "Qui de nous deux serait le plus capable de dépenser 500 € dans un truc inutile ?", "Si nous devions échanger nos métiers pendant une semaine, lequel craquerait en premier ?", "Quelle est la chose que tu n'oserais jamais faire devant moi mais que tu pourrais faire si tu étais sûr(e) que je ne le saurais jamais ?", "Si notre couple avait une mascotte, ce serait quoi ?", "Quelle règle complètement absurde instaurerais-tu à la maison pendant 24 heures ?", "Si on devait faire un duo de karaoké, quelle chanson choisirais-tu pour nous ?"]}, {"name": "Amour & Séduction", "emoji": "💋", "questions": ["Qu'est-ce qui te fait te sentir aimé(e) ?", "À quel moment te sens-tu le plus désiré(e) par moi ?", "Quelle attention toute simple pourrait illuminer ta journée ?", "Est-ce que tu trouves que je te montre suffisamment mon amour ?", "Quel compliment aimerais-tu entendre plus souvent ?", "Qu'est-ce qui te faisait craquer chez moi au début et qui te plaît toujours aujourd'hui ?", "Quelle petite surprise romantique te ferait plaisir ?", "Quel est ton langage de l'amour : les mots, les gestes, les cadeaux, le temps partagé ou les services rendus ?", "Qu'est-ce qui entretient le plus ton attirance pour moi ?", "Quel rendez-vous amoureux aimerais-tu que je t'organise ?", "Quelle est la chose la plus romantique que j'aie faite pour toi ?", "Est-ce que tu aimerais que nous ayons davantage de moments rien qu'à deux ?", "Qu'est-ce qui pourrait nous aider à ne pas devenir simplement des partenaires dans la gestion du quotidien ?", "Quand as-tu ressenti le plus d'amour de ma part ?", "Quelle chose aimerais-tu que je fasse plus souvent sans avoir besoin de me le demander ?", "Quel détail physique chez moi te plaît particulièrement ?", "Qu'est-ce qui te fait tomber amoureux(se) de moi encore aujourd'hui ?", "Quelle serait ta soirée romantique parfaite ?", "Qu'est-ce que tu aimerais que je ne cesse jamais de faire ?", "Si tu devais me séduire à nouveau comme au premier jour, comment t'y prendrais-tu ?", "Quelle attention inattendue te ferait te sentir particulièrement important(e) à mes yeux ?", "Quel moment ordinaire pourrait devenir un rendez-vous amoureux si on le décidait ?", "Quelle chose aimerais-tu qu'on prenne le temps de célébrer plus souvent ?"]}];
+const KEY="a-deux-progress-v2", FAV="a-deux-favorites-v2", SESS="a-deux-sessions-v2";
+let category="Toutes", current=null, secretMode=false, revealed=false, secretRecipient="ton/ta partenaire";
+let seen=JSON.parse(localStorage.getItem(KEY)||"[]");
+let favorites=JSON.parse(localStorage.getItem(FAV)||"[]");
+let sessions=Number(localStorage.getItem(SESS)||"0");
+const cats=document.getElementById("categories");
+const all=[{name:"Toutes",emoji:"🎲"},{name:"Mes favoris",emoji:"♡"},...decks];
+function pool(){
+ if(category==="Mes favoris") return decks.flatMap(d=>d.questions.map((q,i)=>({category:d.name,emoji:d.emoji,question:q,id:d.name+"-"+i}))).filter(x=>favorites.includes(x.id));
+ return decks.filter(d=>category==="Toutes"||d.name===category).flatMap(d=>d.questions.map((q,i)=>({category:d.name,emoji:d.emoji,question:q,id:d.name+"-"+i})));
+}
+function renderCats(){cats.innerHTML="";all.forEach(d=>{let b=document.createElement("button");b.className="cat"+(category===d.name?" active":"");let count=d.name==="Toutes"?decks.reduce((a,x)=>a+x.questions.length,0):d.name==="Mes favoris"?favorites.length:decks.find(x=>x.name===d.name).questions.length;b.innerHTML=`<b>${d.emoji} ${d.name}</b><small>${count} questions</small>`;b.onclick=()=>{category=d.name;current=null;revealed=false;renderCats();render();};cats.appendChild(b);});}
+function render(){
+ let p=pool(),left=p.filter(x=>!seen.includes(x.id));
+ document.getElementById("counter").textContent=left.length+" cartes disponibles";
+ document.getElementById("progress").textContent=seen.length+" piochée(s)";
+ document.getElementById("favCount").textContent=favorites.length;
+ document.getElementById("sessionCount").textContent=sessions;
+ document.getElementById("tag").textContent=current?current.emoji+" "+current.category:(category==="Toutes"?"🎲 Toutes les catégories":category==="Mes favoris"?"♡ Mes favoris":decks.find(d=>d.name===category).emoji+" "+category);
+ const q=document.getElementById("question"), hint=document.getElementById("hint");
+ q.textContent=current?(secretMode&&!revealed?"Question cachée 🤫":current.question):"Prêts à jouer ?";
+ q.classList.toggle("secret-hidden",!!(current&&secretMode&&!revealed));
+ hint.textContent=current?(secretMode&&!revealed?"Passe le téléphone à "+secretRecipient+".":"À vous deux de répondre ❤️"):"Piochez une carte pour commencer votre soirée.";
+ document.getElementById("secretTools").hidden=!(current&&secretMode&&!revealed);
+ document.getElementById("draw").textContent=left.length?"✦ Piocher une carte":"✓ Toutes les cartes sont sorties";
+ let f=document.getElementById("favorite");f.disabled=!current;f.textContent=current&&favorites.includes(current.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
+ document.getElementById("secret").textContent="🤫 Mode secret : "+(secretMode?"activé":"désactivé");
+}
+document.getElementById("draw").onclick=()=>{
+ let left=pool().filter(x=>!seen.includes(x.id));
+ if(!left.length){document.getElementById("hint").textContent="Toutes les cartes de cette sélection ont été piochées. Recommencez ou changez de catégorie !";return;}
+ current=left[Math.floor(Math.random()*left.length)];seen.push(current.id);localStorage.setItem(KEY,JSON.stringify(seen));revealed=!secretMode;render();
+};
+document.getElementById("again").onclick=()=>{if(confirm("Remettre toutes les cartes de cette sélection dans le paquet ?")){seen=[];current=null;revealed=false;localStorage.setItem(KEY,"[]");render();}};
+document.getElementById("favorite").onclick=()=>{if(!current)return;if(favorites.includes(current.id))favorites=favorites.filter(x=>x!==current.id);else favorites.push(current.id);localStorage.setItem(FAV,JSON.stringify(favorites));renderCats();render();};
+document.getElementById("secret").onclick=()=>{secretMode=!secretMode;revealed=!secretMode;render();};
+document.getElementById("reveal").onclick=()=>{revealed=true;render();};
+document.getElementById("showFavorites").onclick=()=>{category="Mes favoris";current=null;renderCats();render();window.scrollTo({top:0,behavior:"smooth"});};
+document.getElementById("finish").onclick=()=>{
+ if(!seen.length){alert("Piochez au moins une carte avant de terminer la soirée. ❤️");return;}
+ if(confirm("Bravo pour cette soirée à deux ! Enregistrer cette partie et préparer une nouvelle pioche ?")){
+ sessions++;localStorage.setItem(SESS,String(sessions));seen=[];current=null;revealed=false;localStorage.setItem(KEY,"[]");render();
+ }
+};
+document.getElementById("print").onclick=()=>{
+ let area=document.getElementById("printArea");area.hidden=false;
+ area.innerHTML="<h2>À deux — les cartes</h2><div class='printgrid'>"+decks.flatMap(d=>d.questions.map(q=>`<div class="printcard"><small>${d.emoji} ${d.name}</small><p>${q}</p></div>`)).join("")+"</div>";
+ window.print();area.hidden=true;
+};
+renderCats();render();
+</script></body></html>
